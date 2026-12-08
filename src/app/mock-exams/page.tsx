@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
@@ -67,34 +67,42 @@ export default function MockExamsPage() {
     showExplanation: false,
   });
   const [results, setResults] = useState<any[]>([]);
-  const [timerInterval, setTimerInterval] = useState<NodeJS.Timeout | null>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // Hydration guard - defer client-side data loading
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   // Load past results
   useEffect(() => {
+    if (!isHydrated) return;
     const allResults = getMockExamResults().slice(0, 20);
     setResults(allResults);
-  }, []);
+  }, [isHydrated]);
 
-  // Timer effect
+  // Timer effect - uses functional updates to avoid stale closure
   useEffect(() => {
-    if (examState.phase === 'active' && !examState.paused && examState.timeRemaining > 0) {
-      const interval = setInterval(() => {
-        setExamState(prev => {
-          if (prev.timeRemaining <= 1) {
-            clearInterval(interval);
-            return { ...prev, timeRemaining: 0 };
-          }
-          return { ...prev, timeRemaining: prev.timeRemaining - 1 };
-        });
-      }, 1000);
-      setTimerInterval(interval);
-      return () => clearInterval(interval);
-    } else if (examState.timeRemaining <= 0 && examState.phase === 'active') {
-      // Time's up - auto submit
+    if (examState.phase !== 'active' || examState.paused || examState.timeRemaining <= 0) return;
+    
+    const interval = setInterval(() => {
+      setExamState(prev => {
+        if (prev.timeRemaining <= 1) {
+          return { ...prev, timeRemaining: 0 };
+        }
+        return { ...prev, timeRemaining: prev.timeRemaining - 1 };
+      });
+    }, 1000);
+    
+    return () => clearInterval(interval);
+  }, [examState.phase, examState.paused, examState.timeRemaining]);
+
+  // Time's up - auto submit
+  useEffect(() => {
+    if (examState.phase === 'active' && examState.timeRemaining <= 0) {
       handleSubmitExam();
     }
-    return () => { if (timerInterval) clearInterval(timerInterval); };
-  }, [examState.phase, examState.paused, examState.timeRemaining]);
+  }, [examState.timeRemaining, examState.phase]);
 
   const startExam = (subject: string) => {
     const questions = getRandomQuestions(subject, EXAM_QUESTIONS[subject]);
@@ -148,8 +156,6 @@ export default function MockExamsPage() {
   };
 
   const handleSubmitExam = () => {
-    if (timerInterval) clearInterval(timerInterval);
-    
     const { questions, userAnswers, subject, startTime } = examState;
     let correctAnswers = 0;
     const questionResults = questions.map((q, i) => {
@@ -184,15 +190,14 @@ export default function MockExamsPage() {
     setExamState(prev => ({
       ...prev,
       phase: 'results',
-      showExplanation: true,
     }));
   };
 
-  const handleReview = () => {
+  const handleReviewExam = () => {
     setExamState(prev => ({ ...prev, phase: 'review', showExplanation: true }));
   };
 
-  const handleNewExam = () => {
+  const handleCloseResults = () => {
     setExamState({
       phase: 'setup',
       subject: '',
@@ -204,7 +209,6 @@ export default function MockExamsPage() {
       paused: false,
       showExplanation: false,
     });
-    setSelectedSubject('mathematics');
   };
 
   const formatTime = (seconds: number) => {
@@ -212,6 +216,14 @@ export default function MockExamsPage() {
     const secs = seconds % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
+
+  if (!isHydrated) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="animate-pulse text-gray-500 dark:text-gray-400">Loading mock exams...</div>
+      </div>
+    );
+  }
 
   const currentQuestion = examState.questions[examState.currentIndex];
   const answeredCount = Object.keys(examState.userAnswers).length;
@@ -231,30 +243,15 @@ export default function MockExamsPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                 </svg>
               </Button>
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">Mock Exams</h1>
+              <div>
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">Mock Exams</h1>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Full-length timed practice exams</p>
+              </div>
             </div>
-            
-            {/* Timer Display during exam */}
             {examState.phase === 'active' && (
-              <div className={`flex items-center gap-3 px-4 py-2 rounded-lg font-mono text-lg ${
-                examState.timeRemaining < 300 ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' :
-                examState.timeRemaining < 600 ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300' :
-                'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-              }`}>
-                {examState.paused ? (
-                  <span className="flex items-center gap-2">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 3a7 7 0 100 14 7 7 0 000-14zM9 9a1 1 0 000 2h2a1 1 0 100-2H9z" /></svg>
-                    PAUSED
-                  </span>
-                ) : (
-                  formatTime(examState.timeRemaining)
-                )}
-                <Button variant="ghost" size="sm" onClick={handlePause} className="p-1">
-                  {examState.paused ? (
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V16a1.5 1.5 0 002.3 1.269l9.344-5.945a1.5 1.5 0 000-2.538L6.3 2.84z" /></svg>
-                  ) : (
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 3a7 7 0 100 14 7 7 0 000-14zM9 9a1 1 0 000 2h2a1 1 0 100-2H9z" /></svg>
-                  )}
+              <div className="flex items-center gap-4">
+                <Button variant="outline" size="sm" onClick={handlePause}>
+                  {examState.paused ? 'Resume' : 'Pause'}
                 </Button>
               </div>
             )}
@@ -262,116 +259,160 @@ export default function MockExamsPage() {
         </div>
       </header>
 
+      {/* Progress Bar at top during exam */}
+      {examState.phase === 'active' && (
+        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-2">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-medium">
+                {subjectNames[examState.subject as keyof typeof subjectNames]} Exam
+              </span>
+              <span className={`px-3 py-1 rounded-full text-sm font-mono ${
+                examState.timeRemaining < 300 ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' :
+                'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+              }`}>
+                {formatTime(examState.timeRemaining)}
+              </span>
+              {examState.paused && (
+                <span className="px-2 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 text-xs rounded">
+                  PAUSED
+                </span>
+              )}
+            </div>
+            <div className="flex-1 max-w-md mx-4">
+              <ProgressBar value={progress} />
+            </div>
+            <span className="text-sm text-gray-500 dark:text-gray-400">
+              Q{examState.currentIndex + 1} / {examState.questions.length}
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Setup Phase */}
         {examState.phase === 'setup' && (
           <div className="space-y-8">
-            {/* Subject Selection */}
             <Card>
               <CardHeader>
-                <h2 className="text-lg font-semibold">Choose Your Subject</h2>
-                <p className="text-gray-600 dark:text-gray-400 mt-1">Select a subject to take a full-length timed mock exam</p>
+                <h2 className="text-xl font-semibold">Select Exam Subject</h2>
+                <p className="text-gray-600 dark:text-gray-400 mt-1">Choose a subject to start a full-length timed mock exam</p>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {allSyllabi.map((syllabus) => {
-                    const subject = syllabus.subject;
-                    const syllabusData = getSyllabus(subject);
-                    const duration = EXAM_DURATIONS[subject];
-                    const qCount = EXAM_QUESTIONS[subject];
-                    const pastResults = getMockExamResultsBySubject(subject);
-                    const bestScore = pastResults.length > 0 
-                      ? Math.max(...pastResults.map(r => r.score)) 
-                      : null;
-                    
-                    return (
-                      <Button
-                        key={subject}
-                        variant={selectedSubject === subject ? 'primary' : 'outline'}
-                        className="h-48 flex-col gap-4 p-6"
-                        onClick={() => setSelectedSubject(subject)}
-                      >
-                        <div className={`text-${subjectColors[subject as keyof typeof subjectColors]}-600 dark:text-${subjectColors[subject as keyof typeof subjectColors]}-400`}>
-                          <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            {subject === 'mathematics' && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />}
-                            {subject === 'physics' && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />}
-                            {subject === 'chemistry' && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />}
-                            {subject === 'professional-chinese' && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />}
-                          </svg>
-                        </div>
-                        <h3 className="font-semibold text-lg">{subjectNames[subject as keyof typeof subjectNames]}</h3>
-                        <div className="text-sm text-gray-500 dark:text-gray-400 space-y-1">
-                          <p>{qCount} questions • {duration / 60} minutes</p>
-                          <p>Score range: {syllabusData?.examFormat.scoreRange}</p>
-                          {bestScore !== null && (
-                            <p className="text-green-600 dark:text-green-400">Best: {bestScore}%</p>
-                          )}
-                        </div>
-                      </Button>
-                    );
-                  })}
+                  {Object.entries(subjectNames).map(([id, name]) => (
+                    <Button
+                      key={id}
+                      variant="outline"
+                      className="h-32 flex flex-col items-center justify-center gap-3"
+                      onClick={() => startExam(id)}
+                    >
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                        subjectColors[id as keyof typeof subjectColors] === 'blue' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' :
+                        subjectColors[id as keyof typeof subjectColors] === 'green' ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400' :
+                        subjectColors[id as keyof typeof subjectColors] === 'purple' ? 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400' :
+                        'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400'
+                      }`}>
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </div>
+                      <span className="font-medium">{name}</span>
+                      <span className="text-sm text-gray-500 dark:text-gray-400">
+                        {EXAM_QUESTIONS[id]} questions · {Math.floor(EXAM_DURATIONS[id] / 60)} min
+                      </span>
+                    </Button>
+                  ))}
                 </div>
               </CardContent>
             </Card>
 
-            {/* Start Button */}
-            <Card className="max-w-md mx-auto">
-              <CardContent className="p-8 text-center">
-                <Button 
-                  variant="primary" 
-                  size="lg" 
-                  className="w-full py-4 text-lg"
-                  onClick={() => startExam(selectedSubject)}
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  Start Mock Exam
-                </Button>
-                <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                  This will start a {EXAM_DURATIONS[selectedSubject] / 60}-minute timed exam with {EXAM_QUESTIONS[selectedSubject]} questions.
-                </p>
-              </CardContent>
-            </Card>
+            {/* Past Results */}
+            {results.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <h2 className="text-xl font-semibold">Recent Mock Exam Results</h2>
+                </CardHeader>
+                <CardContent>
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-gray-200 dark:border-gray-700">
+                          <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Subject</th>
+                          <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Score</th>
+                          <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Date</th>
+                          <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Time</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {results.map((result) => (
+                          <tr key={result.id} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                            <td className="py-3 px-4">
+                              <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+                                subjectColors[result.subject as keyof typeof subjectColors] === 'blue' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' :
+                                subjectColors[result.subject as keyof typeof subjectColors] === 'green' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
+                                subjectColors[result.subject as keyof typeof subjectColors] === 'purple' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' :
+                                'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                              }`}>
+                                {subjectNames[result.subject as keyof typeof subjectNames]}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 font-semibold">
+                              <span className={result.score >= 70 ? 'text-green-600 dark:text-green-400' : result.score >= 50 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'}>
+                                {result.score}%
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                              {new Date(result.date).toLocaleDateString()}
+                            </td>
+                            <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                              {Math.floor(result.timeSpent / 60)}m {result.timeSpent % 60}s
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </div>
         )}
 
         {/* Instructions Phase */}
         {examState.phase === 'instructions' && (
-          <Card className="max-w-3xl mx-auto">
-            <CardHeader>
-              <h2 className="text-lg font-semibold">Exam Instructions</h2>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <h3 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">
-                  {subjectNames[examState.subject as keyof typeof subjectNames]} Mock Exam
-                </h3>
-                <ul className="text-blue-700 dark:text-blue-300 space-y-1 list-disc list-inside">
-                  <li>{EXAM_QUESTIONS[examState.subject]} single-choice questions</li>
-                  <li>{EXAM_DURATIONS[examState.subject] / 60} minutes time limit</li>
-                  <li>Score: 0-100 (no penalty for wrong answers)</li>
-                  <li>No calculator permitted (per official rules)</li>
-                  <li>You can pause, skip, and return to questions</li>
-                  <li>Submit when finished or auto-submit when time expires</li>
-                </ul>
+          <Card>
+            <CardContent className="text-center py-12">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                <svg className="w-10 h-10 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
               </div>
-              
-              <div className="space-y-3">
-                <h4 className="font-medium">Tips:</h4>
-                <ul className="list-disc list-inside text-gray-600 dark:text-gray-400 space-y-1">
-                  <li>Answer every question - no penalty for guessing</li>
-                  <li>Flag difficult questions and return later</li>
-                  <li>Practice mental math - calculators not allowed</li>
-                  <li>Manage time: ~75 seconds per question (Math/Physics/Chemistry)</li>
-                </ul>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+                {subjectNames[examState.subject as keyof typeof subjectNames]} Mock Exam
+              </h2>
+              <div className="space-y-3 text-gray-600 dark:text-gray-400 max-w-md mx-auto mb-8">
+                <p className="flex items-center justify-center gap-2">
+                  <span className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">1</span>
+                  {EXAM_QUESTIONS[examState.subject]} questions
+                </p>
+                <p className="flex items-center justify-center gap-2">
+                  <span className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">2</span>
+                  {Math.floor(EXAM_DURATIONS[examState.subject] / 60)} minutes time limit
+                </p>
+                <p className="flex items-center justify-center gap-2">
+                  <span className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">3</span>
+                  Immediate scoring & review
+                </p>
               </div>
-
-              <div className="flex gap-4 pt-4">
-                <Button variant="outline" onClick={() => setExamState({ ...examState, phase: 'setup' })}>Back</Button>
-                <Button variant="primary" onClick={beginExam} className="flex-1">Begin Exam</Button>
+              <div className="flex gap-4 justify-center">
+                <Button variant="outline" size="lg" onClick={() => setExamState(prev => ({ ...prev, phase: 'setup' }))}>
+                  Back
+                </Button>
+                <Button variant="primary" size="lg" onClick={beginExam}>
+                  Begin Exam
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -379,246 +420,165 @@ export default function MockExamsPage() {
 
         {/* Active Exam Phase */}
         {examState.phase === 'active' && currentQuestion && (
-          <div className="space-y-4">
-            {/* Progress & Navigation */}
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-4">
-                    <span className="font-medium">Question {examState.currentIndex + 1} of {examState.questions.length}</span>
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
-                      {answeredCount}/{examState.questions.length} answered
-                    </span>
-                  </div>
-                  <ProgressBar 
-                    value={examState.currentIndex + 1} 
-                    max={examState.questions.length} 
-                    color={subjectColors[examState.subject as keyof typeof subjectColors] as any}
-                    size="sm"
-                    className="w-48"
-                  />
+          <Card>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold">Question {examState.currentIndex + 1} of {examState.questions.length}</h3>
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                  {answeredCount} / {examState.questions.length} answered
+                </span>
+              </div>
+
+              <div className="prose prose-gray dark:prose-invert max-w-none">
+                <p className="text-lg">{currentQuestion.question}</p>
+              </div>
+
+              <div className="space-y-3">
+                {currentQuestion.options.map((option: string, index: number) => (
+                  <Button
+                    key={index}
+                    variant={examState.userAnswers[examState.currentIndex] === index ? 'primary' : 'outline'}
+                    className="w-full text-left p-4"
+                    onClick={() => handleAnswer(index)}
+                    disabled={examState.paused}
+                  >
+                    <span className="font-medium mr-3">{String.fromCharCode(65 + index)}.</span>
+                    {option}
+                    {examState.userAnswers[examState.currentIndex] === index && (
+                      <svg className="w-5 h-5 ml-auto text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" />
+                      </svg>
+                    )}
+                  </Button>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={handlePrevious} disabled={examState.currentIndex === 0 || examState.paused}>
+                    Previous
+                  </Button>
+                  <Button variant="outline" onClick={handleNext} disabled={examState.currentIndex === examState.questions.length - 1 || examState.paused}>
+                    Next
+                  </Button>
                 </div>
-                
-                {/* Question Navigator */}
+                <Button variant="primary" onClick={handleSubmitExam} disabled={examState.paused}>
+                  Submit Exam
+                </Button>
+              </div>
+
+              {/* Question Navigator */}
+              <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+                <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jump to Question</p>
                 <div className="flex flex-wrap gap-1">
-                  {examState.questions.map((_, i) => {
-                    const answered = examState.userAnswers[i] !== undefined;
-                    const current = i === examState.currentIndex;
-                    return (
-                      <Button
-                        key={i}
-                        variant={
-                          current ? 'primary' :
-                          answered ? 'secondary' : 'outline'
-                        }
-                        size="sm"
-                        className="w-8 h-8 p-0"
-                        onClick={() => handleJumpToQuestion(i)}
-                      >
-                        {i + 1}
-                      </Button>
-                    );
-                  })}
+                  {examState.questions.map((_, i) => (
+                    <Button
+                      key={i}
+                      variant={
+                        i === examState.currentIndex ? 'primary' :
+                        examState.userAnswers[i] !== undefined ? 'outline' : 'ghost'
+                      }
+                      size="sm"
+                      className="h-8 w-8 p-0"
+                      onClick={() => handleJumpToQuestion(i)}
+                      disabled={examState.paused}
+                    >
+                      {i + 1}
+                    </Button>
+                  ))}
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Question */}
-            <Card>
-              <CardContent className="p-6">
-                <div className="prose dark:prose-invert max-w-none mb-6">
-                  <p className="text-lg leading-relaxed">{currentQuestion.question}</p>
-                </div>
-
-                <div className="space-y-3">
-                  {currentQuestion.options.map((option: string, index: number) => {
-                    const isSelected = examState.userAnswers[examState.currentIndex] === index;
-                    return (
-                      <Button
-                        key={index}
-                        variant={isSelected ? 'primary' : 'outline'}
-                        className="w-full text-left p-4 gap-3"
-                        onClick={() => handleAnswer(index)}
-                      >
-                        <span className="flex-shrink-0 w-8 h-8 rounded-full border-2 border-gray-300 dark:border-gray-600 flex items-center justify-center font-medium">
-                          {isSelected ? (
-                            <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" /></svg>
-                          ) : (
-                            String.fromCharCode(65 + index)
-                          )}
-                        </span>
-                        <span className="flex-1">{option}</span>
-                      </Button>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Navigation */}
-            <div className="flex items-center justify-between">
-              <Button variant="outline" onClick={handlePrevious} disabled={examState.currentIndex === 0}>
-                Previous
-              </Button>
-              <Button variant="outline" onClick={handlePause}>
-                {examState.paused ? 'Resume' : 'Pause'}
-              </Button>
-              <Button 
-                variant="primary" 
-                onClick={examState.currentIndex === examState.questions.length - 1 ? handleSubmitExam : handleNext}
-              >
-                {examState.currentIndex === examState.questions.length - 1 ? 'Submit Exam' : 'Next'}
-              </Button>
-            </div>
-          </div>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {/* Review Phase */}
         {examState.phase === 'review' && (
-          <div className="space-y-4">
-            <Card>
-              <CardContent className="p-6">
-                <h2 className="text-xl font-bold mb-4">Review Your Answers</h2>
-                <div className="space-y-4 max-h-96 overflow-y-auto">
-                  {examState.questions.map((q, i) => {
-                    const userAnswer = examState.userAnswers[i];
-                    const correct = userAnswer === q.correctIndex;
-                    const answered = userAnswer !== undefined;
-                    
-                    return (
-                      <div key={q.id} className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border">
-                        <div className="flex items-start justify-between mb-2">
-                          <span className="font-medium">Q{i + 1}</span>
-                          <span className={`text-sm px-2 py-1 rounded ${
-                            correct ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
-                            answered ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
-                            'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
+          <Card>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold">Review Answers</h3>
+                <Button variant="outline" onClick={() => setExamState(prev => ({ ...prev, showExplanation: !prev.showExplanation }))}>
+                  {examState.showExplanation ? 'Hide Explanations' : 'Show Explanations'}
+                </Button>
+              </div>
+
+              <div className="space-y-4">
+                {examState.questions.map((q, i) => {
+                  const userAnswer = examState.userAnswers[i];
+                  const correct = userAnswer === q.correctIndex;
+                  return (
+                    <div key={q.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                      <div className="flex items-start justify-between gap-4 mb-2">
+                        <p className="font-medium">Q{i + 1}. {q.question}</p>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${correct ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'}`}>
+                          {correct ? 'Correct' : 'Incorrect'}
+                        </span>
+                      </div>
+                      <div className="space-y-1 text-sm">
+                        {q.options.map((opt: string, idx: number) => (
+                          <div key={idx} className={`flex items-center gap-2 ${
+                            idx === q.correctIndex ? 'text-green-600 dark:text-green-400' :
+                            idx === userAnswer ? 'text-red-600 dark:text-red-400' :
+                            'text-gray-600 dark:text-gray-400'
                           }`}>
-                            {correct ? 'Correct' : answered ? 'Incorrect' : 'Not Answered'}
-                          </span>
-                        </div>
-                        <p className="text-sm mb-3">{q.question}</p>
-                        <div className="space-y-1 text-sm">
-                          {q.options.map((opt: string, idx: number) => (
-                            <div key={idx} className={`flex items-center gap-2 ${
-                              idx === q.correctIndex ? 'text-green-700 dark:text-green-300' :
-                              idx === userAnswer ? 'text-red-700 dark:text-red-300' :
-                              'text-gray-600 dark:text-gray-400'
-                            }`}>
-                              <span className="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-medium">
-                                {idx === q.correctIndex ? (
-                                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" /></svg>
-                                ) : idx === userAnswer ? (
-                                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" /></svg>
-                                ) : (
-                                  String.fromCharCode(65 + idx)
-                                )}
-                              </span>
-                              <span>{opt}</span>
-                            </div>
-                          ))}
-                        </div>
-                        {examState.showExplanation && (
-                          <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
-                            <p className="text-sm text-blue-700 dark:text-blue-300"><strong>Explanation:</strong> {q.explanation}</p>
+                            <span className="font-medium w-6">{String.fromCharCode(65 + idx)}.</span>
+                            {opt}
+                            {idx === q.correctIndex && <span className="ml-auto text-xs">✓</span>}
+                            {idx === userAnswer && idx !== q.correctIndex && <span className="ml-auto text-xs">✗ your answer</span>}
+                          </div>
+                        ))}
+                        {examState.showExplanation && q.explanation && (
+                          <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                            <p className="text-sm text-blue-800 dark:text-blue-200"><strong>Explanation:</strong> {q.explanation}</p>
                           </div>
                         )}
                       </div>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
-            <div className="flex gap-4">
-              <Button variant="outline" onClick={handleNewExam}>New Exam</Button>
-              <Button variant="primary" onClick={() => router.push('/progress')}>View Progress</Button>
-            </div>
-          </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {/* Results Phase */}
         {examState.phase === 'results' && (
-          <div className="space-y-6">
-            <Card>
-              <CardContent className="p-8 text-center">
-                <h2 className="text-2xl font-bold mb-6">Exam Complete!</h2>
-                <CircularProgress 
-                  value={examState.questions.length > 0 
-                    ? Math.round((Object.values(examState.userAnswers).filter((a, i) => a === examState.questions[i]?.correctIndex).length / examState.questions.length) * 100)
-                    : 0
-                  } 
-                  size={150} 
-                  strokeWidth={10} 
-                  color={subjectColors[examState.subject as keyof typeof subjectColors] as any}
-                  showValue
-                  className="mx-auto mb-6"
-                />
-                <div className="grid grid-cols-3 gap-4 text-center mb-6">
-                  <div>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                      {Object.values(examState.userAnswers).filter((a, i) => a === examState.questions[i]?.correctIndex).length}
-                    </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Correct</p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                      {examState.questions.length - Object.values(examState.userAnswers).filter((a, i) => a === examState.questions[i]?.correctIndex).length - (examState.questions.length - Object.keys(examState.userAnswers).length)}
-                    </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Incorrect</p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                      {examState.questions.length - Object.keys(examState.userAnswers).length}
-                    </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Unanswered</p>
-                  </div>
+          <Card>
+            <CardContent className="text-center space-y-6">
+              <div className="w-24 h-24 mx-auto rounded-full flex items-center justify-center
+                {examState.subject === 'professional-chinese' ? 'bg-red-100 dark:bg-red-900/30' : 'bg-blue-100 dark:bg-blue-900/30'}">
+                <svg className="w-12 h-12 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Exam Complete!</h2>
+              <p className="text-gray-600 dark:text-gray-400">
+                {subjectNames[examState.subject as keyof typeof subjectNames]} Mock Exam
+              </p>
+
+              <div className="grid grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800">
+                  <p className="text-3xl font-bold text-green-600 dark:text-green-400">{examState.questions.filter((_, i) => examState.userAnswers[i] === examState.questions[i].correctIndex).length}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Correct</p>
                 </div>
-                <p className="text-gray-600 dark:text-gray-400">
-                  Time used: {formatTime(EXAM_DURATIONS[examState.subject] - examState.timeRemaining)} of {formatTime(EXAM_DURATIONS[examState.subject])}
-                </p>
-              </CardContent>
-            </Card>
+                <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800">
+                  <p className="text-3xl font-bold text-red-600 dark:text-red-400">{examState.questions.filter((_, i) => examState.userAnswers[i] !== undefined && examState.userAnswers[i] !== examState.questions[i].correctIndex).length}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Incorrect</p>
+                </div>
+                <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800">
+                  <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">{examState.questions.filter((_, i) => examState.userAnswers[i] === undefined).length}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Unanswered</p>
+                </div>
+              </div>
 
-            <div className="flex gap-4 justify-center">
-              <Button variant="outline" onClick={() => setExamState({ ...examState, phase: 'review' })}>Review Answers</Button>
-              <Button variant="primary" onClick={handleNewExam}>New Exam</Button>
-              <Button variant="secondary" onClick={() => router.push('/progress')}>View Progress</Button>
-            </div>
-          </div>
-        )}
-
-        {/* Past Results */}
-        {examState.phase === 'setup' && results.length > 0 && (
-          <Card className="mt-8">
-            <CardHeader>
-              <h2 className="text-lg font-semibold">Recent Mock Exams</h2>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
-                      <th className="pb-2">Date</th>
-                      <th className="pb-2">Subject</th>
-                      <th className="pb-2">Score</th>
-                      <th className="pb-2">Correct</th>
-                      <th className="pb-2">Time</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {results.slice(0, 10).map((result) => (
-                      <tr key={result.id} className="border-b border-gray-100 dark:border-gray-800">
-                        <td className="py-3">{new Date(result.date).toLocaleDateString()}</td>
-                        <td className="py-3 font-medium">{subjectNames[result.subject as keyof typeof subjectNames]}</td>
-                        <td className="py-3">
-                          <CircularProgress value={result.score} size={40} strokeWidth={4} color={subjectColors[result.subject as keyof typeof subjectColors] as any} showValue />
-                        </td>
-                        <td className="py-3">{result.correctAnswers}/{result.totalQuestions}</td>
-                        <td className="py-3">{formatTime(result.timeSpent)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="flex gap-4 justify-center">
+                <Button variant="outline" onClick={handleReviewExam}>
+                  Review Answers
+                </Button>
+                <Button variant="primary" onClick={handleCloseResults}>
+                  Done
+                </Button>
               </div>
             </CardContent>
           </Card>

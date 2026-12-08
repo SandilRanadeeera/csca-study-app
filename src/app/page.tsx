@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -53,8 +53,17 @@ export default function HomePage() {
   const [dueFlashcards, setDueFlashcards] = useState(0);
   const [settings, setSettings] = useState<any>(null);
   const [activeTab, setActiveTab] = useState('overview');
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // Stable reference to syllabi
+  const syllabi = useMemo(() => allSyllabi, []);
 
   useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
     // Load all data
     const userProgress = getAllUserProgress();
     const progressMap: Record<string, { attempted: number; correct: number; accuracy: number }> = {};
@@ -70,7 +79,7 @@ export default function HomePage() {
     setStudyGoal(getStudyGoal());
     setDueFlashcards(getDueFlashcards().length);
     setSettings(getSettings());
-  }, []);
+  }, [isHydrated]);
 
   const getSubjectProgress = (subject: string) => {
     return progress[subject] || { attempted: 0, correct: 0, accuracy: 0 };
@@ -128,7 +137,7 @@ export default function HomePage() {
           <div className="space-y-8">
             {/* Quick Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {allSyllabi.map((syllabus) => {
+              {syllabi.map((syllabus) => {
                 const subject = syllabus.subject;
                 const p = getSubjectProgress(subject);
                 const color = subjectColors[subject];
@@ -287,7 +296,7 @@ export default function HomePage() {
           <div className="text-center py-12">
             <p className="text-gray-600 dark:text-gray-400 mb-4">Select a subject to start practicing</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
-              {allSyllabi.map((syllabus) => (
+              {syllabi.map((syllabus) => (
                 <Link key={syllabus.subject} href={`/practice/${syllabus.subject}`}>
                   <Card className="cursor-pointer hover:shadow-lg transition-shadow p-6 text-center">
                     <div className={`text-${subjectColors[syllabus.subject as keyof typeof subjectColors]}-600 dark:text-${subjectColors[syllabus.subject as keyof typeof subjectColors]}-400 mb-3`}>

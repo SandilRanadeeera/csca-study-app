@@ -22,6 +22,27 @@ export default function SettingsPage() {
   });
   const [showGoalForm, setShowGoalForm] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // Hydration guard - defer client-side data loading
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  // Load settings after hydration
+  useEffect(() => {
+    if (!isHydrated) return;
+    setSettingsState(getSettings());
+    const goal = getStudyGoal();
+    setStudyGoalState(goal);
+    if (goal) {
+      setGoalForm({
+        targetDate: goal.targetDate.split('T')[0],
+        targetSubjects: goal.targetSubjects,
+        dailyMinutes: goal.dailyMinutes,
+      });
+    }
+  }, [isHydrated]);
 
   const allSubjects = [
     { id: 'mathematics', name: 'Mathematics' },
@@ -29,18 +50,6 @@ export default function SettingsPage() {
     { id: 'chemistry', name: 'Chemistry' },
     { id: 'professional-chinese', name: 'Professional Chinese' },
   ];
-
-  useEffect(() => {
-    setSettingsState(getSettings());
-    setStudyGoalState(getStudyGoal());
-    if (getStudyGoal()) {
-      setGoalForm({
-        targetDate: getStudyGoal()!.targetDate.split('T')[0],
-        targetSubjects: getStudyGoal()!.targetSubjects,
-        dailyMinutes: getStudyGoal()!.dailyMinutes,
-      });
-    }
-  }, []);
 
   const handleSettingChange = (key: keyof Settings, value: any) => {
     const updated = updateSettings({ [key]: value });
@@ -75,6 +84,14 @@ export default function SettingsPage() {
   const daysUntilExam = studyGoal 
     ? Math.ceil((new Date(studyGoal.targetDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
     : null;
+
+  if (!isHydrated) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="animate-pulse text-gray-500 dark:text-gray-400">Loading settings...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">

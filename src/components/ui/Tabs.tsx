@@ -9,15 +9,19 @@ interface TabItem {
   badge?: number;
 }
 
-interface TabsProps<T extends string = string> {
+interface TabsProps {
   tabs: TabItem[];
-  activeTab: T;
-  onChange: (tabId: T) => void;
+  activeTab: string;
+  value?: string; // Alias for activeTab
+  items?: TabItem[]; // Alias for tabs
+  onChange: (tabId: string) => void;
   className?: string;
   variant?: 'default' | 'pills' | 'underline';
 }
 
-export function Tabs<T extends string = string>({ tabs, activeTab, onChange, className = '', variant = 'default' }: TabsProps<T>) {
+export function Tabs({ tabs, activeTab, value, items, onChange, className = '', variant = 'default' }: TabsProps) {
+  const currentTab = activeTab ?? value ?? '';
+  const allTabs = tabs ?? items ?? [];
   const variants = {
     default: 'border-b border-gray-200 dark:border-gray-700',
     pills: 'gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg',
@@ -33,27 +37,27 @@ export function Tabs<T extends string = string>({ tabs, activeTab, onChange, cla
   return (
     <div className={className} role="tablist">
       <div className={`flex flex-wrap gap-1 ${variants[variant]}`}>
-        {tabs.map((tab) => (
+        {allTabs.map((tab) => (
           <Button
             key={tab.id}
             variant={
               variant === 'pills'
-                ? activeTab === tab.id
+                ? currentTab === tab.id
                   ? 'primary'
                   : 'ghost'
                 : 'ghost'
             }
             size="sm"
             className={`${tabVariants[variant]} ${
-              activeTab === tab.id
+              currentTab === tab.id
                 ? variant === 'pills'
                   ? 'text-white'
                   : 'text-blue-600 border-blue-600 dark:border-blue-400 dark:text-blue-400'
                 : 'text-gray-500 border-transparent hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
             }`}
-            onClick={() => onChange(tab.id as T)}
+            onClick={() => onChange(tab.id)}
             role="tab"
-            aria-selected={activeTab === tab.id}
+            aria-selected={currentTab === tab.id}
             aria-controls={`panel-${tab.id}`}
             id={`tab-${tab.id}`}
           >

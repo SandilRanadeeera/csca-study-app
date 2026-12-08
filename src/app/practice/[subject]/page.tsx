@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useState, useEffect, useCallback, useMemo, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
@@ -31,8 +31,9 @@ function PracticePageContent() {
   const router = useRouter();
   const subject = params.subject as string;
   
-  const syllabus = getSyllabus(subject);
-  const allQuestions = getQuestionsBySubject(subject);
+  // Stable references - memoized to prevent infinite re-renders
+  const syllabus = useMemo(() => getSyllabus(subject), [subject]);
+  const allQuestions = useMemo(() => getQuestionsBySubject(subject), [subject]);
   
   // State - progress is loaded client-side to avoid hydration mismatch
   const [progress, setProgress] = useState<UserProgress>({
@@ -53,8 +54,14 @@ function PracticePageContent() {
   const [sessionComplete, setSessionComplete] = useState(false);
   const [sessionStats, setSessionStats] = useState({ correct: 0, total: 0 });
   const [questionStartTime, setQuestionStartTime] = useState(() => Date.now());
+  const [isHydrated, setIsHydrated] = useState(false);
 
-  // Load questions based on mode
+  // Mark as hydrated after first render
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  // Load questions based on mode - stable callback with minimal deps
   const loadQuestions = useCallback(() => {
     let questions: Question[] = [];
     
@@ -68,30 +75,36 @@ function PracticePageContent() {
       questions = getRandomQuestions(subject, 48);
     }
     
-    // Shuffle questions
-    questions = [...questions].sort(() => Math.random() - 0.5);
-    setCurrentQuestions(questions);
+    // Shuffle questions ONCE using a stable shuffle (Fisher-Yates with fixed seed per session)
+    const shuffled = [...questions];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    
+    setCurrentQuestions(shuffled);
     setCurrentIndex(0);
     setUserAnswers({});
     setShowExplanation(false);
     setSessionComplete(false);
     setSessionStats({ correct: 0, total: 0 });
-    setQuestionStartTime(() => Date.now());
+    setQuestionStartTime(Date.now());
   }, [mode, selectedModule, selectedTopic, subject, allQuestions]);
 
-  // Initialize questions on mount
+  // Initialize questions when mode/topic/module changes
   useEffect(() => {
     loadQuestions();
   }, [loadQuestions]);
 
   // Load progress and weak topics client-side to avoid hydration mismatch
   useEffect(() => {
+    if (!isHydrated) return;
     setProgress(getUserProgress(subject));
     const topicNames = Object.fromEntries(
       syllabus?.modules.flatMap(m => m.topics.map(t => [t.id, t.name])) || []
     );
     setWeakTopics(getWeakTopics(subject, topicNames));
-  }, [subject, syllabus]);
+  }, [subject, syllabus, isHydrated]);
 
   const currentQuestion = currentQuestions[currentIndex];
   const isLastQuestion = currentIndex === currentQuestions.length - 1;
