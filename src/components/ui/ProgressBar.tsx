@@ -35,7 +35,7 @@ export function ProgressBar({
   
   return (
     <div className={`w-full ${className}`}>
-      <div className={`relative ${sizes[size]} bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden`}>
+      <div className={`relative ${sizes[size]} bg-gray-800 rounded-full overflow-hidden`}>
         <div
           className={`${colors[color]} h-full rounded-full transition-all duration-300 ease-out`}
           style={{ width: `${percentage}%` }}
@@ -46,7 +46,7 @@ export function ProgressBar({
         />
       </div>
       {showLabel && (
-        <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400 mt-1">
+        <div className="flex justify-between text-xs text-gray-400 mt-1">
           <span>{Math.round(percentage)}%</span>
           <span>{value}/{max}</span>
         </div>
@@ -89,7 +89,7 @@ export function CircularProgress({
     <div className={`relative inline-flex ${className}`}>
       <svg width={size} height={size} className="transform -rotate-90">
         <circle
-          className="text-gray-200 dark:text-gray-700"
+          className="text-gray-400"
           strokeWidth={strokeWidth}
           stroke="currentColor"
           fill="transparent"

@@ -10,7 +10,7 @@ import { getAllUserProgress, getMockExamResults, getSettings, getStudyGoal, getD
 import { allSyllabi } from '@/lib/syllabus';
 
 const subjectColors = {
-  mathematics: 'blue',
+  mathematics: 'accent',
   physics: 'green',
   chemistry: 'purple',
   'professional-chinese': 'red',
@@ -94,9 +94,9 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-900">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+      <header className="bg-gray-800 border-b border-gray-700 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3">
@@ -105,12 +105,12 @@ export default function HomePage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
               </div>
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">CSCA Study</h1>
+              <h1 className="text-xl font-bold text-white">CSCA Study</h1>
             </div>
             
             <div className="flex items-center gap-4">
               {studyGoal && (
-                <div className="hidden sm:block bg-[var(--accent-light)] dark:bg-[var(--accent-light)] text-[var(--accent-dark)] dark:text-[var(--accent)] px-3 py-1 rounded-lg text-sm font-medium">
+                <div className="hidden sm:block bg-[var(--accent-light)] text-[var(--accent)] px-3 py-1 rounded-lg text-sm font-medium">
                   Exam: {new Date(studyGoal.targetDate).toLocaleDateString()}
                 </div>
               )}
@@ -147,19 +147,19 @@ export default function HomePage() {
                       <CardContent className="p-6">
                         <div className="flex items-start justify-between">
                           <div>
-                            <div className="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
-                              <span className={`text-${color}-600 dark:text-${color}-400`}>{subjectIcons[subject]}</span>
+                            <div className="flex items-center gap-2 text-sm font-medium text-gray-400 mb-2">
+                              {subjectIcons[subject]}
                               {subjectNames[subject]}
                             </div>
                             <CircularProgress value={p.accuracy} size={60} strokeWidth={6} color={color as any} showValue />
                           </div>
                           <div className="text-right">
-                            <p className="text-2xl font-bold text-gray-900 dark:text-white">{p.attempted}</p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">Questions attempted</p>
+                            <p className="text-2xl font-bold text-white">{p.attempted}</p>
+                            <p className="text-xs text-gray-400">Questions attempted</p>
                           </div>
                         </div>
                         <ProgressBar value={p.accuracy} color={color as any} size="sm" className="mt-4" showLabel />
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{p.correct} correct out of {p.attempted}</p>
+                        <p className="text-xs text-gray-400 mt-1">{p.correct} correct out of {p.attempted}</p>
                       </CardContent>
                     </Card>
                   </Link>
@@ -173,34 +173,34 @@ export default function HomePage() {
                 <CardContent className="p-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {studyGoal && (
-                      <div className="p-4 bg-[var(--accent-light)] dark:bg-[var(--accent-light)] rounded-xl border border-[var(--accent)] dark:border-[var(--accent-dark)]">
-                        <h3 className="font-semibold text-[var(--accent-dark)] dark:text-[var(--accent)] mb-2 flex items-center gap-2">
+                      <div className="p-4 bg-[var(--accent-light)] rounded-xl border border-[var(--accent)]">
+                        <h3 className="font-semibold text-[var(--accent-dark)] mb-2 flex items-center gap-2">
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
                           Upcoming Exam
                         </h3>
-                        <p className="text-2xl font-bold text-[var(--accent-dark)] dark:text-[var(--accent)]">
+                        <p className="text-2xl font-bold text-[var(--accent-dark)]">
                           {new Date(studyGoal.targetDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                         </p>
-                        <p className="text-sm text-[var(--accent-dark)] dark:text-[var(--accent)] mt-1">
+                        <p className="text-sm text-[var(--accent-dark)] mt-1">
                           {Math.ceil((new Date(studyGoal.targetDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))} days remaining
                         </p>
-                        <p className="text-sm text-[var(--accent-dark)] dark:text-[var(--accent)] mt-1">
+                        <p className="text-sm text-[var(--accent-dark)] mt-1">
                           Subjects: {studyGoal.targetSubjects.map((s: string) => subjectNames[s as keyof typeof subjectNames]).join(', ')}
                         </p>
                       </div>
                     )}
                     {dueFlashcards > 0 && (
-                      <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800">
-                        <h3 className="font-semibold text-purple-800 dark:text-purple-200 mb-2 flex items-center gap-2">
+                      <div className="p-4 bg-purple-900/20 rounded-xl border border-purple-800">
+                        <h3 className="font-semibold text-purple-200 mb-2 flex items-center gap-2">
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                           </svg>
                           Flashcards Due
                         </h3>
-                        <p className="text-3xl font-bold text-purple-700 dark:text-purple-300">{dueFlashcards}</p>
-                        <p className="text-sm text-purple-600 dark:text-purple-400 mt-1">cards ready for review</p>
+                        <p className="text-3xl font-bold text-purple-300">{dueFlashcards}</p>
+                        <p className="text-sm text-purple-400 mt-1">cards ready for review</p>
                         <Button variant="primary" size="sm" className="mt-3" asChild>
                           <Link href="/flashcards">Review Now</Link>
                         </Button>
@@ -220,19 +220,19 @@ export default function HomePage() {
                 <CardContent>
                   <div className="space-y-3">
                     {mockResults.map((result) => (
-                      <div key={result.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                      <div key={result.id} className="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-lg bg-[var(--accent-light)] dark:bg-[var(--accent-light)] flex items-center justify-center">
+                          <div className="w-12 h-12 rounded-lg bg-[var(--accent-light)] flex items-center justify-center">
                             {subjectIcons[result.subject as keyof typeof subjectIcons]}
                           </div>
                           <div>
-                            <p className="font-medium">{subjectNames[result.subject as keyof typeof subjectNames]}</p>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">{new Date(result.date).toLocaleDateString()}</p>
+                            <p className="font-medium text-white">{subjectNames[result.subject as keyof typeof subjectNames]}</p>
+                            <p className="text-sm text-gray-400">{new Date(result.date).toLocaleDateString()}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
                           <CircularProgress value={result.score} size={50} strokeWidth={5} color={subjectColors[result.subject as keyof typeof subjectColors] as any} showValue />
-                          <span className="text-sm text-gray-500 dark:text-gray-400">{result.correctAnswers}/{result.totalQuestions}</span>
+                          <span className="text-sm text-gray-400">{result.correctAnswers}/{result.totalQuestions}</span>
                         </div>
                       </div>
                     ))}
@@ -294,16 +294,14 @@ export default function HomePage() {
         {/* Practice Tab - redirect to practice page */}
         {activeTab === 'practice' && (
           <div className="text-center py-12">
-            <p className="text-gray-600 dark:text-gray-400 mb-4">Select a subject to start practicing</p>
+            <p className="text-gray-400 mb-4">Select a subject to start practicing</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
               {syllabi.map((syllabus) => (
                 <Link key={syllabus.subject} href={`/practice/${syllabus.subject}`}>
                   <Card className="cursor-pointer hover:shadow-lg transition-shadow p-6 text-center">
-                    <div className={`text-${subjectColors[syllabus.subject as keyof typeof subjectColors]}-600 dark:text-${subjectColors[syllabus.subject as keyof typeof subjectColors]}-400 mb-3`}>
-                      {subjectIcons[syllabus.subject]}
-                    </div>
-                    <h3 className="font-semibold text-lg">{subjectNames[syllabus.subject]}</h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    {subjectIcons[syllabus.subject]}
+                    <h3 className="font-semibold text-lg text-white mt-3">{subjectNames[syllabus.subject]}</h3>
+                    <p className="text-sm text-gray-400 mt-1">
                       {syllabus.examFormat.questions} questions • {syllabus.examFormat.minutes} min
                     </p>
                   </Card>
@@ -321,12 +319,12 @@ export default function HomePage() {
                 <svg className="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                 </svg>
-                <h3 className="text-lg font-semibold mb-2">
+                <h3 className="text-lg font-semibold text-white mb-2">
                   {activeTab === 'mock-exams' && 'Mock Exams'}
                   {activeTab === 'flashcards' && 'Flashcards'}
                   {activeTab === 'progress' && 'Progress Tracking'}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-4">
+                <p className="text-gray-400 mb-4">
                   {activeTab === 'mock-exams' && 'Full-length timed practice exams with scoring'}
                   {activeTab === 'flashcards' && 'Spaced repetition flashcards for key concepts'}
                   {activeTab === 'progress' && 'Detailed analytics and weak area identification'}

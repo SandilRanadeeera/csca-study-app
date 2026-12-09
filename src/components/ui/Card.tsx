@@ -9,9 +9,9 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 export const Card = forwardRef<HTMLDivElement, CardProps>(
   ({ className = '', variant = 'default', children, ...props }, ref) => {
     const variants = {
-      default: 'bg-white dark:bg-gray-800 shadow-sm border border-gray-200 dark:border-gray-700',
-      outlined: 'bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700',
-      elevated: 'bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700',
+      default: 'bg-gray-800 shadow-sm border border-gray-700',
+      outlined: 'bg-gray-800 border-2 border-gray-700',
+      elevated: 'bg-gray-800 shadow-lg border border-gray-700',
     };
     
     return (
@@ -30,7 +30,7 @@ Card.displayName = 'Card';
 
 export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className = '', children, ...props }, ref) => (
-    <div ref={ref} className={`px-6 py-4 border-b border-gray-200 dark:border-gray-700 ${className}`} {...props}>
+    <div ref={ref} className={`px-6 py-4 border-b border-gray-700 ${className}`} {...props}>
       {children}
     </div>
   )
@@ -50,7 +50,7 @@ CardContent.displayName = 'CardContent';
 
 export const CardFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className = '', children, ...props }, ref) => (
-    <div ref={ref} className={`px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 rounded-b-xl ${className}`} {...props}>
+    <div ref={ref} className={`px-6 py-4 border-t border-gray-700 bg-gray-900/50 rounded-b-xl ${className}`} {...props}>
       {children}
     </div>
   )

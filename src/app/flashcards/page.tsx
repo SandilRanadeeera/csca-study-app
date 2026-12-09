@@ -20,7 +20,7 @@ const subjectNames = {
 };
 
 const subjectColors = {
-  mathematics: 'blue',
+  mathematics: 'accent',
   physics: 'green',
   chemistry: 'purple',
   'professional-chinese': 'red',
@@ -155,11 +155,11 @@ function CheckCircleFillIcon({ className = 'w-5 h-5' }: { className?: string }) 
 // StatCard component moved here so it's defined before use
 function StatCard({ title, value, color, icon }: { title: string; value: number; color: string; icon: React.ReactNode }) {
   const colors = {
-    accent: 'bg-[var(--accent-light)] dark:bg-[var(--accent-light)] text-[var(--accent-dark)] dark:text-[var(--accent)] border-[var(--accent)] dark:border-[var(--accent-dark)]',
-    green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800',
-    yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800',
-    purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-    red: 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800',
+    accent: 'bg-[var(--accent-light)] text-[var(--accent-dark)] border-[var(--accent)]',
+    green: 'bg-green-900/20 text-green-300 border-green-800',
+    yellow: 'bg-yellow-900/20 text-yellow-300 border-yellow-800',
+    purple: 'bg-purple-900/20 text-purple-300 border-purple-800',
+    red: 'bg-red-900/20 text-red-300 border-red-800',
   };
 
   return (
@@ -169,7 +169,7 @@ function StatCard({ title, value, color, icon }: { title: string; value: number;
           <p className="text-sm font-medium">{title}</p>
           <p className="text-2xl font-bold mt-1">{value}</p>
         </div>
-        <div className="p-2 rounded-lg bg-white dark:bg-gray-800">{icon}</div>
+        <div className="p-2 rounded-lg bg-gray-800">{icon}</div>
       </div>
     </div>
   );
@@ -286,16 +286,16 @@ export default function FlashcardsPage() {
 
   if (!isHydrated) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="animate-pulse text-gray-500 dark:text-gray-400">Loading flashcards...</div>
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <div className="animate-pulse text-gray-400">Loading flashcards...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-900">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+      <header className="bg-gray-800 border-b border-gray-700 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 flex-wrap gap-4">
             <div className="flex items-center gap-4">
@@ -303,12 +303,12 @@ export default function FlashcardsPage() {
                 <ArrowLeftIcon />
               </Button>
               <div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">Flashcards</h1>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Spaced repetition review</p>
+                <h1 className="text-xl font-bold text-white">Flashcards</h1>
+                <p className="text-sm text-gray-400">Spaced repetition review</p>
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <div className="hidden sm:flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+              <div className="hidden sm:flex items-center gap-4 text-sm text-gray-400">
                 <span className="flex items-center gap-2">
                   <CheckCircleIcon className="w-4 h-4 text-green-500" />
                   {sessionStats.correct} correct
@@ -342,7 +342,7 @@ export default function FlashcardsPage() {
                   setSelectedTopic('');
                   setViewMode('due');
                 }}
-                className="flex-1 min-w-[200px] px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="flex-1 min-w-[200px] px-4 py-2 border border-gray-600 rounded-lg bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 <option value="all">All Subjects</option>
                 {Object.entries(subjectNames).map(([id, name]) => (
@@ -365,7 +365,7 @@ export default function FlashcardsPage() {
               <select
                 value={selectedTopic}
                 onChange={(e) => setSelectedTopic(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="w-full px-4 py-2 border border-gray-600 rounded-lg bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 <option value="">Select a topic...</option>
                 {stableTopicList
@@ -413,15 +413,15 @@ export default function FlashcardsPage() {
           <Card className="relative">
             <CardContent className="p-8">
               <div className="mb-6 flex items-center justify-between">
-                <span className="text-sm text-gray-500 dark:text-gray-400">
+                <span className="text-sm text-gray-400">
                   Card {currentCardIndex + 1} of {shuffledSessionCards.length}
                 </span>
                 {currentCard.subject && (
                   <span className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${
-                    subjectColors[currentCard.subject as keyof typeof subjectColors] === 'blue' ? 'bg-[var(--accent-light)] text-[var(--accent-dark)] dark:bg-[var(--accent-light)] dark:text-[var(--accent)]' :
-                    subjectColors[currentCard.subject as keyof typeof subjectColors] === 'green' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
-                    subjectColors[currentCard.subject as keyof typeof subjectColors] === 'purple' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' :
-                    'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                    subjectColors[currentCard.subject as keyof typeof subjectColors] === 'accent' ? 'bg-[var(--accent-light)] text-[var(--accent-dark)]' :
+                    subjectColors[currentCard.subject as keyof typeof subjectColors] === 'green' ? 'bg-green-900/30 text-green-300' :
+                    subjectColors[currentCard.subject as keyof typeof subjectColors] === 'purple' ? 'bg-purple-900/30 text-purple-300' :
+                    'bg-red-900/30 text-red-300'
                   }`}>
                     {subjectNames[currentCard.subject as keyof typeof subjectNames]}
                   </span>
@@ -438,15 +438,15 @@ export default function FlashcardsPage() {
               >
                 {/* Front of card */}
                 <div className={`absolute w-full h-full backface-hidden ${showAnswer ? 'rotate-y-180' : ''}`}>
-                  <div className="w-full h-full bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 flex items-center justify-center">
-                    <p className="text-lg text-gray-900 dark:text-white text-center whitespace-pre-wrap">{currentCard.front}</p>
+                  <div className="w-full h-full bg-gray-800 rounded-xl border border-gray-700 p-8 flex items-center justify-center">
+                    <p className="text-lg text-white text-center whitespace-pre-wrap">{currentCard.front}</p>
                   </div>
                 </div>
 
                 {/* Back of card */}
                 <div className={`absolute w-full h-full backface-hidden rotate-y-180 ${showAnswer ? '' : 'rotate-y-180'}`}>
-                  <div className="w-full h-full bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 flex flex-col items-center justify-center">
-                    <p className="text-lg text-gray-900 dark:text-white text-center whitespace-pre-wrap mb-6">{currentCard.back}</p>
+                  <div className="w-full h-full bg-gray-800 rounded-xl border border-gray-700 p-8 flex flex-col items-center justify-center">
+                    <p className="text-lg text-white text-center whitespace-pre-wrap mb-6">{currentCard.back}</p>
                     <div className="flex gap-3 w-full max-w-xs">
                       <Button
                         variant="danger"
@@ -477,7 +477,7 @@ export default function FlashcardsPage() {
                 </div>
               </div>
 
-              <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
+              <p className="text-center text-sm text-gray-400 mt-6">
                 {showAnswer ? 'Rate your recall' : 'Click to reveal answer'}
               </p>
             </CardContent>
@@ -486,8 +486,8 @@ export default function FlashcardsPage() {
           <Card>
             <CardContent className="py-16 text-center">
               <BookIcon className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No cards to review</h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
+              <h3 className="text-lg font-semibold text-white mb-2">No cards to review</h3>
+              <p className="text-gray-400 mb-6">
                 {viewMode === 'due'
                   ? 'All caught up! No cards are due for review right now.'
                   : 'No cards match your current filters.'}
@@ -502,7 +502,7 @@ export default function FlashcardsPage() {
         {/* Progress Bar */}
         {shuffledSessionCards.length > 0 && (
           <div className="space-y-2">
-            <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
+            <div className="flex justify-between text-sm text-gray-400">
               <span>Session Progress</span>
               <span>{Math.round((currentCardIndex / (shuffledSessionCards.length - 1 || 1)) * 100)}%</span>
             </div>

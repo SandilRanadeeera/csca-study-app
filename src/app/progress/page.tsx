@@ -18,7 +18,7 @@ const subjectNames = {
 };
 
 const subjectColors = {
-  mathematics: 'blue',
+  mathematics: 'accent',
   physics: 'green',
   chemistry: 'purple',
   'professional-chinese': 'red',
@@ -83,11 +83,11 @@ function TrendingUpIcon({ className = 'w-6 h-6' }: { className?: string }) {
 
 function StatCard({ title, value, color, icon, subtitle }: { title: string; value: string | number; color: string; icon: React.ReactNode; subtitle?: string }) {
   const colors = {
-    accent: 'bg-[var(--accent-light)] dark:bg-[var(--accent-light)] text-[var(--accent-dark)] dark:text-[var(--accent)] border-[var(--accent)] dark:border-[var(--accent-dark)]',
-    green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800',
-    yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800',
-    purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-    red: 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800',
+    accent: 'bg-[var(--accent-light)] text-[var(--accent-dark)] border-[var(--accent)]',
+    green: 'bg-green-900/20 text-green-300 border-green-800',
+    yellow: 'bg-yellow-900/20 text-yellow-300 border-yellow-800',
+    purple: 'bg-purple-900/20 text-purple-300 border-purple-800',
+    red: 'bg-red-900/20 text-red-300 border-red-800',
   };
 
   return (
@@ -96,9 +96,9 @@ function StatCard({ title, value, color, icon, subtitle }: { title: string; valu
         <div>
           <p className="text-sm font-medium">{title}</p>
           <p className="text-2xl font-bold mt-1">{value}</p>
-          {subtitle && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{subtitle}</p>}
+          {subtitle && <p className="text-xs text-gray-400 mt-1">{subtitle}</p>}
         </div>
-        <div className="p-2 rounded-lg bg-white dark:bg-gray-800">{icon}</div>
+        <div className="p-2 rounded-lg bg-gray-800">{icon}</div>
       </div>
     </div>
   );
@@ -106,18 +106,18 @@ function StatCard({ title, value, color, icon, subtitle }: { title: string; valu
 
 function TopicProgressRow({ topic, accuracy, attempts, correct }: { topic: string; accuracy: number; attempts: number; correct: number }) {
   return (
-    <div className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-      <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xs font-medium text-gray-600 dark:text-gray-400 flex-shrink-0">
+    <div className="flex items-center gap-4 p-3 bg-gray-800 rounded-lg">
+      <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-xs font-medium text-gray-400 flex-shrink-0">
         {accuracy >= 70 ? '✓' : accuracy >= 40 ? '⚠' : '✗'}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-gray-900 dark:text-white truncate">{topic}</p>
+        <p className="font-medium text-white truncate">{topic}</p>
         <div className="flex items-center gap-2 mt-1">
           <ProgressBar value={accuracy} className="h-2 flex-1" />
-          <span className="text-sm font-medium text-gray-600 dark:text-gray-400 w-16 text-right">{accuracy}%</span>
+          <span className="text-sm font-medium text-gray-400 w-16 text-right">{accuracy}%</span>
         </div>
       </div>
-      <div className="text-right text-sm text-gray-500 dark:text-gray-400 w-24">
+      <div className="text-right text-sm text-gray-400 w-24">
         {correct}/{attempts}
       </div>
     </div>
@@ -175,16 +175,16 @@ export default function ProgressPage() {
 
   if (!isHydrated) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="animate-pulse text-gray-500 dark:text-gray-400">Loading progress...</div>
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <div className="animate-pulse text-gray-400">Loading progress...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-900">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+      <header className="bg-gray-800 border-b border-gray-700 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 flex-wrap gap-4">
             <div className="flex items-center gap-4">
@@ -192,15 +192,15 @@ export default function ProgressPage() {
                 <ArrowLeftIcon />
               </Button>
               <div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">Progress</h1>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Track your learning journey</p>
+                <h1 className="text-xl font-bold text-white">Progress</h1>
+                <p className="text-sm text-gray-400">Track your learning journey</p>
               </div>
             </div>
             <div className="flex items-center gap-4">
               <select
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="px-3 py-2 border border-gray-600 rounded-lg bg-gray-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 {Object.entries(subjectNames).map(([id, name]) => (
                   <option key={id} value={id}>{name}</option>
@@ -263,7 +263,7 @@ export default function ProgressPage() {
                     <TargetIcon className="text-red-500" />
                     Focus Areas
                   </h2>
-                  <p className="text-gray-600 dark:text-gray-400 mt-1">Topics that need more practice (based on spaced repetition & mock exams)</p>
+                  <p className="text-gray-400 mt-1">Topics that need more practice (based on spaced repetition & mock exams)</p>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -324,7 +324,7 @@ export default function ProgressPage() {
             {syllabus.modules.map((module) => (
               <Card key={module.id}>
                 <CardHeader>
-                  <h3 className="font-semibold text-gray-900 dark:text-white">{module.name}</h3>
+                  <h3 className="font-semibold text-white">{module.name}</h3>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
@@ -362,27 +362,27 @@ export default function ProgressPage() {
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
                           <span className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${
-                            subjectColors[result.subject as keyof typeof subjectColors] === 'blue' ? 'bg-[var(--accent-light)] text-[var(--accent-dark)] dark:bg-[var(--accent-light)] dark:text-[var(--accent)]' :
-                            subjectColors[result.subject as keyof typeof subjectColors] === 'green' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
-                            subjectColors[result.subject as keyof typeof subjectColors] === 'purple' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' :
-                            'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                            subjectColors[result.subject as keyof typeof subjectColors] === 'accent' ? 'bg-[var(--accent-light)] text-[var(--accent-dark)]' :
+                            subjectColors[result.subject as keyof typeof subjectColors] === 'green' ? 'bg-green-900/30 text-green-300' :
+                            subjectColors[result.subject as keyof typeof subjectColors] === 'purple' ? 'bg-purple-900/30 text-purple-300' :
+                            'bg-red-900/30 text-red-300'
                           }`}>
                             {subjectNames[result.subject as keyof typeof subjectNames]}
                           </span>
                           <div>
-                            <p className="font-semibold text-gray-900 dark:text-white">
+                            <p className="font-semibold text-white">
                               {new Date(result.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                             </p>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                            <p className="text-sm text-gray-400">
                               {Math.floor(result.timeSpent / 60)}m {result.timeSpent % 60}s · {result.correctAnswers}/{result.totalQuestions}
                             </p>
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className={`text-2xl font-bold ${result.score >= 70 ? 'text-green-600 dark:text-green-400' : result.score >= 50 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'}`}>
+                          <p className={`text-2xl font-bold ${result.score >= 70 ? 'text-green-400' : result.score >= 50 ? 'text-yellow-400' : 'text-red-400'}`}>
                             {result.score}%
                           </p>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">Score</p>
+                          <p className="text-sm text-gray-400">Score</p>
                         </div>
                       </div>
                     </CardContent>
@@ -393,8 +393,8 @@ export default function ProgressPage() {
               <Card>
                 <CardContent className="py-12 text-center">
                   <CalendarIcon className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Mock Exams Yet</h3>
-                  <p className="text-gray-600 dark:text-gray-400 mb-6">Take a full-length timed mock exam to see your results here.</p>
+                  <h3 className="text-lg font-semibold text-white mb-2">No Mock Exams Yet</h3>
+                  <p className="text-gray-400 mb-6">Take a full-length timed mock exam to see your results here.</p>
                   <Button variant="primary" onClick={() => router.push('/mock-exams')}>
                     Take Mock Exam
                   </Button>
@@ -412,15 +412,15 @@ export default function ProgressPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-gray-400">
                   Track your progress over time. This shows your mock exam scores chronologically.
                 </p>
                 {subjectMockResults.length > 1 ? (
                   <div className="space-y-2">
                     {subjectMockResults.map((result, i) => (
-                      <div key={result.id} className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                        <span className="w-8 text-center text-sm font-medium text-gray-500 dark:text-gray-400">#{i + 1}</span>
-                        <div className="flex-1 h-2 bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
+                      <div key={result.id} className="flex items-center gap-4 p-3 bg-gray-800 rounded-lg">
+                        <span className="w-8 text-center text-sm font-medium text-gray-400">#{i + 1}</span>
+                        <div className="flex-1 h-2 bg-gray-700 rounded overflow-hidden">
                           <div 
                             className="h-full rounded"
                             style={{ 
@@ -429,14 +429,14 @@ export default function ProgressPage() {
                             }}
                           />
                         </div>
-                        <span className={`w-16 text-right font-semibold ${result.score >= 70 ? 'text-green-600 dark:text-green-400' : result.score >= 50 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'}`}>
+                        <span className={`w-16 text-right font-semibold ${result.score >= 70 ? 'text-green-400' : result.score >= 50 ? 'text-yellow-400' : 'text-red-400'}`}>
                           {result.score}%
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-center text-gray-500 dark:text-gray-400 py-8">
+                  <p className="text-center text-gray-400 py-8">
                     {subjectMockResults.length === 0 
                       ? 'Take at least 2 mock exams to see trends.' 
                       : 'Take another mock exam to see trend comparison.'}

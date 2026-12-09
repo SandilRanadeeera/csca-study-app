@@ -161,7 +161,7 @@ function PracticePageContent() {
         <Card className="max-w-md w-full mx-4">
           <CardContent className="p-8 text-center">
             <h2 className="text-xl font-semibold mb-2">Subject Not Found</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">The selected subject is not available.</p>
+            <p className="text-gray-400 mb-4">The selected subject is not available.</p>
             <Button asChild>
               <Link href="/">Back to Home</Link>
             </Button>
@@ -174,9 +174,9 @@ function PracticePageContent() {
   const accuracy = progress.totalAttempted > 0 ? Math.round((progress.correctCount / progress.totalAttempted) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-900">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+      <header className="bg-gray-800 border-b border-gray-700 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 flex-wrap gap-4">
             <div className="flex items-center gap-4">
@@ -186,8 +186,8 @@ function PracticePageContent() {
                 </svg>
               </Button>
               <div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">{subjectNames[subject as keyof typeof subjectNames]}</h1>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <h1 className="text-xl font-bold text-white">{subjectNames[subject as keyof typeof subjectNames]}</h1>
+                <p className="text-sm text-gray-400">
                   {syllabus.examFormat.questions} questions • {syllabus.examFormat.minutes} min • Score: {syllabus.examFormat.scoreRange}
                 </p>
               </div>
@@ -229,7 +229,7 @@ function PracticePageContent() {
               <div className="space-y-6">
                 {syllabus.modules.map((module) => (
                   <div key={module.id}>
-                    <h3 className="font-medium text-gray-900 dark:text-white mb-3">{module.name}</h3>
+                    <h3 className="font-medium text-white mb-3">{module.name}</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       {module.topics.map((topic) => {
                         const topicProgress = progress.topicStats[topic.id];
@@ -245,12 +245,12 @@ function PracticePageContent() {
                             onClick={() => setSelectedTopic(topic.id)}
                           >
                             <span className="font-medium">{topic.name}</span>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">{topic.description}</p>
+                            <p className="text-xs text-gray-400 line-clamp-2">{topic.description}</p>
                             {topicAccuracy !== null && (
                               <ProgressBar value={topicAccuracy} color={subjectColors[subject as keyof typeof subjectColors]} size="sm" showLabel />
                             )}
                             {!topicProgress && (
-                              <span className="text-xs text-gray-400 dark:text-gray-500">Not attempted</span>
+                              <span className="text-xs text-gray-500">Not attempted</span>
                             )}
                           </Button>
                         );
@@ -272,7 +272,7 @@ function PracticePageContent() {
                   <span className="font-medium">
                     Question {currentIndex + 1} of {currentQuestions.length}
                   </span>
-                  <span className="text-sm text-gray-500 dark:text-gray-400">
+                  <span className="text-sm text-gray-400">
                     {sessionStats.correct}/{sessionStats.total} correct
                   </span>
                 </div>
@@ -289,7 +289,7 @@ function PracticePageContent() {
             <Card className="overflow-hidden">
               <CardContent className="p-6">
                 {/* Question Text */}
-                <div className="prose dark:prose-invert max-w-none mb-6">
+                <div className="prose max-w-none mb-6">
                   <p className="text-lg leading-relaxed">{currentQuestion.question}</p>
                 </div>
 
@@ -314,7 +314,7 @@ function PracticePageContent() {
                         onClick={() => handleAnswer(index)}
                         disabled={showExplanation}
                       >
-                        <span className="flex-shrink-0 w-8 h-8 rounded-full border-2 border-gray-300 dark:border-gray-600 flex items-center justify-center font-medium">
+                        <span className="flex-shrink-0 w-8 h-8 rounded-full border-2 border-gray-600 flex items-center justify-center font-medium">
                           {showResult && isCorrect ? (
                             <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -335,14 +335,14 @@ function PracticePageContent() {
 
                 {/* Explanation */}
                 {showExplanation && (
-                  <div className="mt-6 p-4 bg-[var(--accent-light)] dark:bg-[var(--accent-light)] border border-[var(--accent)] dark:border-[var(--accent-dark)] rounded-lg">
-                    <h4 className="font-semibold text-[var(--accent-dark)] dark:text-[var(--accent)] mb-2 flex items-center gap-2">
+                  <div className="mt-6 p-4 bg-[var(--accent-light)] border border-[var(--accent)] rounded-lg">
+                    <h4 className="font-semibold text-[var(--accent-dark)] mb-2 flex items-center gap-2">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       Explanation
                     </h4>
-                    <p className="text-[var(--accent-dark)] dark:text-[var(--accent)]">{currentQuestion.explanation}</p>
+                    <p className="text-[var(--accent-dark)]">{currentQuestion.explanation}</p>
                   </div>
                 )}
               </CardContent>
@@ -400,7 +400,7 @@ function PracticePageContent() {
                 />
               </div>
               <h2 className="text-2xl font-bold mb-2">Session Complete!</h2>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
+              <p className="text-gray-400 mb-6">
                 You scored {sessionStats.correct} out of {sessionStats.total} ({Math.round((sessionStats.correct / sessionStats.total) * 100)}%)
               </p>
               <div className="flex gap-4 justify-center">
@@ -413,20 +413,20 @@ function PracticePageContent() {
 
         {/* Weak Topics Alert */}
         {weakTopics.length > 0 && mode !== 'topic' && !sessionComplete && (
-          <Card className="mt-6 border-yellow-200 dark:border-yellow-800">
+          <Card className="mt-6 border-yellow-800">
             <CardContent className="p-4">
               <div className="flex items-start gap-3">
-                <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-yellow-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 <div>
-                  <h3 className="font-semibold text-yellow-800 dark:text-yellow-200">Topics Needing Review</h3>
-                  <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
+                  <h3 className="font-semibold text-yellow-200">Topics Needing Review</h3>
+                  <p className="text-sm text-yellow-300 mt-1">
                     You have {weakTopics.length} topic(s) with accuracy below 70%. Consider focused practice.
                   </p>
                   <div className="flex flex-wrap gap-2 mt-3">
                     {weakTopics.slice(0, 5).map((t) => (
-                      <span key={t.topicId} className="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 text-xs rounded">
+                      <span key={t.topicId} className="px-2 py-1 bg-yellow-900/30 text-yellow-200 text-xs rounded">
                         {t.name} ({t.accuracy}%)
                       </span>
                     ))}
@@ -447,7 +447,7 @@ function PracticePageContent() {
 export default function PracticePage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-[var(--accent)] border-t-transparent"></div>
       </div>
     }>

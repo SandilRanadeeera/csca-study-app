@@ -5,7 +5,7 @@
   --foreground: #f5f0f0;
   --accent: #d4a5a5; /* dusty pink */
   --accent-hover: #e0b8b8;
-  --accent-light: #3d2a2a;
+  --accent-light: #2d1f1f; /* darker for better contrast */
   --accent-dark: #c49292;
 }
 
@@ -26,7 +26,7 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar - dark theme as default */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -37,19 +37,11 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #9ca3af;
+  background: #4b5563;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #4b5563;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
   background: #6b7280;
 }
 
@@ -80,7 +72,43 @@ body {
   color: var(--foreground);
 }
 
-.dark ::selection {
-  background: var(--accent-light);
+/* Ensure form elements inherit dark theme */
+input, textarea, select {
+  background: var(--background);
   color: var(--foreground);
+  border-color: #374151;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+}
+
+/* Card backgrounds */
+.card-bg {
+  background: #1f1f3a;
+  border-color: #2d2d4a;
+}
+
+/* Ensure proper contrast for muted text */
+.text-muted {
+  color: #9ca3af;
+}
+
+/* Accent button styles */
+.btn-accent {
+  background: var(--accent);
+  color: #1a1a2e;
+}
+
+.btn-accent:hover {
+  background: var(--accent-hover);
+}
+
+.btn-accent-outline {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.btn-accent-outline:hover {
+  background: var(--accent-light);
 }
