@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar, CircularProgress } from '@/components/ui/ProgressBar';
 import { Tabs } from '@/components/ui/Tabs';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getAllUserProgress, getMockExamResults, getSettings, getStudyGoal, getDueFlashcards } from '@/lib/store';
 import { allSyllabi } from '@/lib/syllabus';
 
@@ -101,7 +100,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[var(--accent)] flex items-center justify-center">
                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
@@ -115,7 +114,6 @@ export default function HomePage() {
                   Exam: {new Date(studyGoal.targetDate).toLocaleDateString()}
                 </div>
               )}
-              <ThemeToggle />
               <Link href="/settings">
                 <Button variant="ghost" size="sm" aria-label="Settings">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -175,20 +173,20 @@ export default function HomePage() {
                 <CardContent className="p-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {studyGoal && (
-                      <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
-                        <h3 className="font-semibold text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-2">
+                      <div className="p-4 bg-[var(--accent-light)] dark:bg-[var(--accent-light)] rounded-xl border border-[var(--accent)] dark:border-[var(--accent-dark)]">
+                        <h3 className="font-semibold text-[var(--accent-dark)] dark:text-[var(--accent)] mb-2 flex items-center gap-2">
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
                           Upcoming Exam
                         </h3>
-                        <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                        <p className="text-2xl font-bold text-[var(--accent-dark)] dark:text-[var(--accent)]">
                           {new Date(studyGoal.targetDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                         </p>
-                        <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+                        <p className="text-sm text-[var(--accent-dark)] dark:text-[var(--accent)] mt-1">
                           {Math.ceil((new Date(studyGoal.targetDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))} days remaining
                         </p>
-                        <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+                        <p className="text-sm text-[var(--accent-dark)] dark:text-[var(--accent)] mt-1">
                           Subjects: {studyGoal.targetSubjects.map((s: string) => subjectNames[s as keyof typeof subjectNames]).join(', ')}
                         </p>
                       </div>
@@ -224,7 +222,7 @@ export default function HomePage() {
                     {mockResults.map((result) => (
                       <div key={result.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                          <div className="w-12 h-12 rounded-lg bg-[var(--accent-light)] dark:bg-[var(--accent-light)] flex items-center justify-center">
                             {subjectIcons[result.subject as keyof typeof subjectIcons]}
                           </div>
                           <div>

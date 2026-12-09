@@ -52,7 +52,7 @@ export function Tabs({ tabs, activeTab, value, items, onChange, className = '', 
               currentTab === tab.id
                 ? variant === 'pills'
                   ? 'text-white'
-                  : 'text-blue-600 border-blue-600 dark:border-blue-400 dark:text-blue-400'
+                  : 'text-[var(--accent)] border-[var(--accent)] dark:border-[var(--accent-hover)] dark:text-[var(--accent-hover)]'
                 : 'text-gray-500 border-transparent hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
             }`}
             onClick={() => onChange(tab.id)}
@@ -64,7 +64,7 @@ export function Tabs({ tabs, activeTab, value, items, onChange, className = '', 
             {tab.icon && <span className="flex-shrink-0">{tab.icon}</span>}
             {tab.label}
             {tab.badge !== undefined && tab.badge > 0 && (
-              <span className="ml-1.5 px-1.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded-full dark:bg-blue-900/30 dark:text-blue-300">
+              <span className="ml-1.5 px-1.5 py-0.5 text-xs font-medium bg-[var(--accent-light)] text-[var(--accent-dark)] dark:bg-[var(--accent-light)] dark:text-[var(--accent)] rounded-full">
                 {tab.badge}
               </span>
             )}

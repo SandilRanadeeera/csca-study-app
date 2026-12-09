@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar, CircularProgress } from '@/components/ui/ProgressBar';
 import { Tabs } from '@/components/ui/Tabs';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getSyllabus } from '@/lib/syllabus';
 import { getQuestionsBySubject, getQuestionsByTopic, allQuestions } from '@/lib/questions';
 import { getFlashcardProgress, updateFlashcardProgress, getDueFlashcards, FlashcardProgress } from '@/lib/store';
@@ -156,7 +155,7 @@ function CheckCircleFillIcon({ className = 'w-5 h-5' }: { className?: string }) 
 // StatCard component moved here so it's defined before use
 function StatCard({ title, value, color, icon }: { title: string; value: number; color: string; icon: React.ReactNode }) {
   const colors = {
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+    accent: 'bg-[var(--accent-light)] dark:bg-[var(--accent-light)] text-[var(--accent-dark)] dark:text-[var(--accent)] border-[var(--accent)] dark:border-[var(--accent-dark)]',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
@@ -315,7 +314,7 @@ export default function FlashcardsPage() {
                   {sessionStats.correct} correct
                 </span>
                 <span className="flex items-center gap-2">
-                  <BookIcon className="w-4 h-4 text-blue-500" />
+                  <BookIcon className="w-4 h-4 text-[var(--accent)]" />
                   {sessionStats.reviewed} reviewed
                 </span>
                 {shuffledSessionCards.length > 0 && (
@@ -325,7 +324,6 @@ export default function FlashcardsPage() {
                   </span>
                 )}
               </div>
-              <ThemeToggle />
             </div>
           </div>
         </div>
@@ -344,7 +342,7 @@ export default function FlashcardsPage() {
                   setSelectedTopic('');
                   setViewMode('due');
                 }}
-                className="flex-1 min-w-[200px] px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 min-w-[200px] px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 <option value="all">All Subjects</option>
                 {Object.entries(subjectNames).map(([id, name]) => (
@@ -367,7 +365,7 @@ export default function FlashcardsPage() {
               <select
                 value={selectedTopic}
                 onChange={(e) => setSelectedTopic(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 <option value="">Select a topic...</option>
                 {stableTopicList
@@ -387,7 +385,7 @@ export default function FlashcardsPage() {
           <StatCard
             title="Due for Review"
             value={dueCount}
-            color="blue"
+            color="accent"
             icon={<BookIcon />}
           />
           <StatCard
@@ -420,7 +418,7 @@ export default function FlashcardsPage() {
                 </span>
                 {currentCard.subject && (
                   <span className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${
-                    subjectColors[currentCard.subject as keyof typeof subjectColors] === 'blue' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' :
+                    subjectColors[currentCard.subject as keyof typeof subjectColors] === 'blue' ? 'bg-[var(--accent-light)] text-[var(--accent-dark)] dark:bg-[var(--accent-light)] dark:text-[var(--accent)]' :
                     subjectColors[currentCard.subject as keyof typeof subjectColors] === 'green' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
                     subjectColors[currentCard.subject as keyof typeof subjectColors] === 'purple' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' :
                     'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'

@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar, CircularProgress } from '@/components/ui/ProgressBar';
 import { Tabs } from '@/components/ui/Tabs';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getSyllabus } from '@/lib/syllabus';
 import { getQuestionsBySubject, getQuestionsByModule, getRandomQuestions } from '@/lib/questions';
 import { updateUserProgress, getUserProgress, getWeakTopics, UserProgress } from '@/lib/store';
@@ -21,7 +20,7 @@ const subjectNames = {
 };
 
 const subjectColors = {
-  mathematics: 'blue',
+  mathematics: 'accent',
   physics: 'green',
   chemistry: 'purple',
   'professional-chinese': 'red',
@@ -197,7 +196,6 @@ function PracticePageContent() {
             <div className="flex items-center gap-4">
               {/* Overall Accuracy */}
               <CircularProgress value={accuracy} size={50} strokeWidth={5} color={subjectColors[subject as keyof typeof subjectColors]} showValue />
-              <ThemeToggle />
             </div>
           </div>
         </div>
@@ -337,14 +335,14 @@ function PracticePageContent() {
 
                 {/* Explanation */}
                 {showExplanation && (
-                  <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                    <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-2">
+                  <div className="mt-6 p-4 bg-[var(--accent-light)] dark:bg-[var(--accent-light)] border border-[var(--accent)] dark:border-[var(--accent-dark)] rounded-lg">
+                    <h4 className="font-semibold text-[var(--accent-dark)] dark:text-[var(--accent)] mb-2 flex items-center gap-2">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       Explanation
                     </h4>
-                    <p className="text-blue-700 dark:text-blue-300">{currentQuestion.explanation}</p>
+                    <p className="text-[var(--accent-dark)] dark:text-[var(--accent)]">{currentQuestion.explanation}</p>
                   </div>
                 )}
               </CardContent>
@@ -450,7 +448,7 @@ export default function PracticePage() {
   return (
     <Suspense fallback={
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-[var(--accent)] border-t-transparent"></div>
       </div>
     }>
       <PracticePageContent />

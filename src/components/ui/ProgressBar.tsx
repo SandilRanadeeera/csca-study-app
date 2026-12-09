@@ -5,7 +5,7 @@ interface ProgressBarProps {
   max?: number;
   size?: 'sm' | 'md' | 'lg';
   showLabel?: boolean;
-  color?: 'accent' | 'blue' | 'green' | 'yellow' | 'red' | 'purple';
+  color?: 'accent' | 'green' | 'yellow' | 'red' | 'purple';
   className?: string;
 }
 
@@ -21,7 +21,6 @@ export function ProgressBar({
   
   const colors = {
     accent: 'bg-[var(--accent)]',
-    blue: 'bg-blue-500',
     green: 'bg-green-500',
     yellow: 'bg-yellow-500',
     red: 'bg-red-500',
@@ -60,7 +59,7 @@ interface CircularProgressProps {
   value: number; // 0-100
   size?: number;
   strokeWidth?: number;
-  color?: 'accent' | 'blue' | 'green' | 'yellow' | 'red' | 'purple';
+  color?: 'accent' | 'green' | 'yellow' | 'red' | 'purple';
   showValue?: boolean;
   className?: string;
 }
@@ -80,7 +79,6 @@ export function CircularProgress({
   
   const colors = {
     accent: 'text-[var(--accent)]',
-    blue: 'text-blue-500',
     green: 'text-green-500',
     yellow: 'text-yellow-500',
     red: 'text-red-500',

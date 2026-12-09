@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getSettings, updateSettings, getStudyGoal, setStudyGoal, Settings, StudyGoal, clearAllData } from '@/lib/store';
 
 export default function SettingsPage() {
@@ -12,7 +11,6 @@ export default function SettingsPage() {
   const [settings, setSettingsState] = useState<Settings>({
     preferredLanguage: 'english',
     soundEnabled: true,
-    darkMode: false,
     dailyGoalMinutes: 30,
   });
   const [studyGoal, setStudyGoalState] = useState<StudyGoal | null>(null);
@@ -108,55 +106,12 @@ export default function SettingsPage() {
               </Button>
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">Settings</h1>
             </div>
-            <ThemeToggle />
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Appearance */}
-        <Card>
-          <CardHeader>
-            <h2 className="text-lg font-semibold flex items-center gap-2">
-              <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-              Appearance
-            </h2>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium">Dark Mode</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Toggle between light and dark theme</p>
-              </div>
-              <Button
-                variant={settings.darkMode ? 'primary' : 'outline'}
-                onClick={() => handleSettingChange('darkMode', !settings.darkMode)}
-                className="w-20"
-              >
-                {settings.darkMode ? 'Dark' : 'Light'}
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium">Preferred Language</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Interface language (questions remain in English)</p>
-              </div>
-              <select
-                value={settings.preferredLanguage}
-                onChange={(e) => handleSettingChange('preferredLanguage', e.target.value)}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="english">English</option>
-                <option value="chinese">中文 (Chinese)</option>
-              </select>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Study Preferences */}
         <Card>
           <CardHeader>
@@ -193,7 +148,7 @@ export default function SettingsPage() {
                 step="5"
                 value={settings.dailyGoalMinutes}
                 onChange={(e) => handleSettingChange('dailyGoalMinutes', parseInt(e.target.value))}
-                className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-[var(--accent)]"
               />
               <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
                 <span>10 min</span>
@@ -216,19 +171,19 @@ export default function SettingsPage() {
           <CardContent className="space-y-6">
             {studyGoal ? (
               <div className="space-y-4">
-                <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <div className="p-4 bg-[var(--accent-light)] dark:bg-[var(--accent-light)] border border-[var(--accent)] dark:border-[var(--accent-dark)] rounded-lg">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="font-semibold text-blue-800 dark:text-blue-200">Target Exam Date</h3>
-                      <p className="text-blue-700 dark:text-blue-300 mt-1">
+                      <h3 className="font-semibold text-[var(--accent-dark)] dark:text-[var(--accent)]">Target Exam Date</h3>
+                      <p className="text-[var(--accent-dark)] dark:text-[var(--accent)] mt-1">
                         {new Date(studyGoal.targetDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                      <p className="text-2xl font-bold text-[var(--accent-dark)] dark:text-[var(--accent)]">
                         {daysUntilExam !== null ? (daysUntilExam > 0 ? daysUntilExam : 0) : '?'} days
                       </p>
-                      <p className="text-sm text-blue-600 dark:text-blue-400">remaining</p>
+                      <p className="text-sm text-[var(--accent-dark)] dark:text-[var(--accent)]">remaining</p>
                     </div>
                   </div>
                 </div>
@@ -287,7 +242,7 @@ export default function SettingsPage() {
                           value={goalForm.targetDate}
                           onChange={(e) => setGoalForm({ ...goalForm, targetDate: e.target.value })}
                           min={new Date().toISOString().split('T')[0]}
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
                           required
                         />
                       </div>
@@ -308,7 +263,7 @@ export default function SettingsPage() {
                                     ? [...goalForm.targetSubjects, subject.id]
                                     : goalForm.targetSubjects.filter(s => s !== subject.id)
                                 })}
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="rounded border-gray-300 text-[var(--accent)] focus:ring-[var(--accent)]"
                               />
                               <span className="text-sm">{subject.name}</span>
                             </label>
@@ -327,7 +282,7 @@ export default function SettingsPage() {
                           min="10"
                           max="240"
                           step="5"
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
                         />
                       </div>
 
@@ -381,13 +336,13 @@ export default function SettingsPage() {
             <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
               <h4 className="font-medium mb-2">Official CSCA Resources</h4>
               <div className="space-y-2 text-sm">
-                <a href="https://csca.ai" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline">
+                <a href="https://csca.ai" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[var(--accent)] dark:text-[var(--accent-hover)] hover:underline">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                   </svg>
                   CSCA Official Website (csca.ai) - English
                 </a>
-                <a href="https://csca.cn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline">
+                <a href="https://csca.cn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[var(--accent)] dark:text-[var(--accent-hover)] hover:underline">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                   </svg>

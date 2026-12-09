@@ -52,7 +52,6 @@ const STORAGE_KEYS = {
 export interface Settings {
   preferredLanguage: 'english' | 'chinese';
   soundEnabled: boolean;
-  darkMode: boolean;
   dailyGoalMinutes: number;
 }
 
@@ -66,7 +65,6 @@ export interface StudyGoal {
 export const defaultSettings: Settings = {
   preferredLanguage: 'english',
   soundEnabled: true,
-  darkMode: false,
   dailyGoalMinutes: 30,
 };
 

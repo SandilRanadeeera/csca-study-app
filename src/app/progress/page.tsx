@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar, CircularProgress } from '@/components/ui/ProgressBar';
 import { Tabs } from '@/components/ui/Tabs';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getAllUserProgress, getMockExamResults, getUserProgress, getWeakTopics, UserProgress, MockExamResult } from '@/lib/store';
 import { getSyllabus, allSyllabi } from '@/lib/syllabus';
 
@@ -84,7 +83,7 @@ function TrendingUpIcon({ className = 'w-6 h-6' }: { className?: string }) {
 
 function StatCard({ title, value, color, icon, subtitle }: { title: string; value: string | number; color: string; icon: React.ReactNode; subtitle?: string }) {
   const colors = {
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+    accent: 'bg-[var(--accent-light)] dark:bg-[var(--accent-light)] text-[var(--accent-dark)] dark:text-[var(--accent)] border-[var(--accent)] dark:border-[var(--accent-dark)]',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
@@ -207,7 +206,6 @@ export default function ProgressPage() {
                   <option key={id} value={id}>{name}</option>
                 ))}
               </select>
-              <ThemeToggle />
             </div>
           </div>
         </div>
@@ -237,7 +235,7 @@ export default function ProgressPage() {
               <StatCard
                 title="Topics Covered"
                 value={syllabus ? syllabus.modules.reduce((acc, m) => acc + m.topics.length, 0) : 0}
-                color="blue"
+                color="accent"
                 icon={<DocumentIcon />}
                 subtitle="Total topics in syllabus"
               />
@@ -364,7 +362,7 @@ export default function ProgressPage() {
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
                           <span className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${
-                            subjectColors[result.subject as keyof typeof subjectColors] === 'blue' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' :
+                            subjectColors[result.subject as keyof typeof subjectColors] === 'blue' ? 'bg-[var(--accent-light)] text-[var(--accent-dark)] dark:bg-[var(--accent-light)] dark:text-[var(--accent)]' :
                             subjectColors[result.subject as keyof typeof subjectColors] === 'green' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
                             subjectColors[result.subject as keyof typeof subjectColors] === 'purple' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' :
                             'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'

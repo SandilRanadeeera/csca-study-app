@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar, CircularProgress } from '@/components/ui/ProgressBar';
 import { Tabs } from '@/components/ui/Tabs';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getSyllabus } from '@/lib/syllabus';
 import { getRandomQuestions } from '@/lib/questions';
 import { saveMockExamResult, getMockExamResults, getMockExamResultsBySubject } from '@/lib/store';
@@ -255,7 +254,6 @@ export default function MockExamsPage() {
                   {examState.paused ? 'Resume' : 'Pause'}
                 </Button>
               )}
-              <ThemeToggle />
             </div>
           </div>
         </div>
@@ -271,7 +269,7 @@ export default function MockExamsPage() {
               </span>
               <span className={`px-3 py-1 rounded-full text-sm font-mono ${
                 examState.timeRemaining < 300 ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' :
-                'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+                'bg-[var(--accent-light)] text-[var(--accent-dark)] dark:bg-[var(--accent-light)] dark:text-[var(--accent)]'
               }`}>
                 {formatTime(examState.timeRemaining)}
               </span>
@@ -311,7 +309,7 @@ export default function MockExamsPage() {
                       onClick={() => startExam(id)}
                     >
                       <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                        subjectColors[id as keyof typeof subjectColors] === 'blue' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' :
+                        subjectColors[id as keyof typeof subjectColors] === 'blue' ? 'bg-[var(--accent-light)] text-[var(--accent-dark)] dark:bg-[var(--accent-light)] dark:text-[var(--accent)]' :
                         subjectColors[id as keyof typeof subjectColors] === 'green' ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400' :
                         subjectColors[id as keyof typeof subjectColors] === 'purple' ? 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400' :
                         'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400'
@@ -352,7 +350,7 @@ export default function MockExamsPage() {
                           <tr key={result.id} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50">
                             <td className="py-3 px-4">
                               <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
-                                subjectColors[result.subject as keyof typeof subjectColors] === 'blue' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' :
+                                subjectColors[result.subject as keyof typeof subjectColors] === 'blue' ? 'bg-[var(--accent-light)] text-[var(--accent-dark)] dark:bg-[var(--accent-light)] dark:text-[var(--accent)]' :
                                 subjectColors[result.subject as keyof typeof subjectColors] === 'green' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
                                 subjectColors[result.subject as keyof typeof subjectColors] === 'purple' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' :
                                 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
@@ -386,8 +384,8 @@ export default function MockExamsPage() {
         {examState.phase === 'instructions' && (
           <Card>
             <CardContent className="text-center py-12">
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                <svg className="w-10 h-10 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-[var(--accent-light)] dark:bg-[var(--accent-light)] flex items-center justify-center">
+                <svg className="w-10 h-10 text-[var(--accent-dark)] dark:text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
@@ -396,15 +394,15 @@ export default function MockExamsPage() {
               </h2>
               <div className="space-y-3 text-gray-600 dark:text-gray-400 max-w-md mx-auto mb-8">
                 <p className="flex items-center justify-center gap-2">
-                  <span className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">1</span>
+                  <span className="w-8 h-8 rounded-full bg-[var(--accent-light)] dark:bg-[var(--accent-light)] text-[var(--accent-dark)] dark:text-[var(--accent)] flex items-center justify-center font-bold">1</span>
                   {EXAM_QUESTIONS[examState.subject]} questions
                 </p>
                 <p className="flex items-center justify-center gap-2">
-                  <span className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">2</span>
+                  <span className="w-8 h-8 rounded-full bg-[var(--accent-light)] dark:bg-[var(--accent-light)] text-[var(--accent-dark)] dark:text-[var(--accent)] flex items-center justify-center font-bold">2</span>
                   {Math.floor(EXAM_DURATIONS[examState.subject] / 60)} minutes time limit
                 </p>
                 <p className="flex items-center justify-center gap-2">
-                  <span className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">3</span>
+                  <span className="w-8 h-8 rounded-full bg-[var(--accent-light)] dark:bg-[var(--accent-light)] text-[var(--accent-dark)] dark:text-[var(--accent)] flex items-center justify-center font-bold">3</span>
                   Immediate scoring & review
                 </p>
               </div>
@@ -531,8 +529,8 @@ export default function MockExamsPage() {
                           </div>
                         ))}
                         {examState.showExplanation && q.explanation && (
-                          <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                            <p className="text-sm text-blue-800 dark:text-blue-200"><strong>Explanation:</strong> {q.explanation}</p>
+                          <div className="mt-3 p-3 bg-[var(--accent-light)] dark:bg-[var(--accent-light)] border border-[var(--accent)] dark:border-[var(--accent-dark)] rounded-lg">
+                            <p className="text-sm text-[var(--accent-dark)] dark:text-[var(--accent)]"><strong>Explanation:</strong> {q.explanation}</p>
                           </div>
                         )}
                       </div>
@@ -549,7 +547,7 @@ export default function MockExamsPage() {
           <Card>
             <CardContent className="text-center space-y-6">
               <div className="w-24 h-24 mx-auto rounded-full flex items-center justify-center
-                {examState.subject === 'professional-chinese' ? 'bg-red-100 dark:bg-red-900/30' : 'bg-blue-100 dark:bg-blue-900/30'}">
+                {examState.subject === 'professional-chinese' ? 'bg-red-100 dark:bg-red-900/30' : 'bg-[var(--accent-light)] dark:bg-[var(--accent-light)]'}">
                 <svg className="w-12 h-12 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -569,7 +567,7 @@ export default function MockExamsPage() {
                   <p className="text-sm text-gray-500 dark:text-gray-400">Incorrect</p>
                 </div>
                 <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800">
-                  <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">{examState.questions.filter((_, i) => examState.userAnswers[i] === undefined).length}</p>
+                  <p className="text-3xl font-bold text-[var(--accent)] dark:text-[var(--accent-hover)]">{examState.questions.filter((_, i) => examState.userAnswers[i] === undefined).length}</p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">Unanswered</p>
                 </div>
               </div>
