@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar, CircularProgress } from '@/components/ui/ProgressBar';
 import { Tabs } from '@/components/ui/Tabs';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getAllUserProgress, getMockExamResults, getUserProgress, getWeakTopics, UserProgress, MockExamResult } from '@/lib/store';
 import { getSyllabus, allSyllabi } from '@/lib/syllabus';
 
@@ -196,16 +197,17 @@ export default function ProgressPage() {
                 <p className="text-sm text-gray-500 dark:text-gray-400">Track your learning journey</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4">
               <select
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 {Object.entries(subjectNames).map(([id, name]) => (
                   <option key={id} value={id}>{name}</option>
                 ))}
               </select>
+              <ThemeToggle />
             </div>
           </div>
         </div>

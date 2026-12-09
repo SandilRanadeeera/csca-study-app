@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar, CircularProgress } from '@/components/ui/ProgressBar';
 import { Tabs } from '@/components/ui/Tabs';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getAllUserProgress, getMockExamResults, getSettings, getStudyGoal, getDueFlashcards } from '@/lib/store';
 import { allSyllabi } from '@/lib/syllabus';
 
@@ -110,10 +111,11 @@ export default function HomePage() {
             
             <div className="flex items-center gap-4">
               {studyGoal && (
-                <div className="hidden sm:block bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-lg text-sm font-medium">
+                <div className="hidden sm:block bg-[var(--accent-light)] dark:bg-[var(--accent-light)] text-[var(--accent-dark)] dark:text-[var(--accent)] px-3 py-1 rounded-lg text-sm font-medium">
                   Exam: {new Date(studyGoal.targetDate).toLocaleDateString()}
                 </div>
               )}
+              <ThemeToggle />
               <Link href="/settings">
                 <Button variant="ghost" size="sm" aria-label="Settings">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -339,14 +341,6 @@ export default function HomePage() {
           </div>
         )}
       </main>
-
-      {/* Footer */}
-      <footer className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-6">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-500 dark:text-gray-400">
-          <p>CSCA Study App - Independent preparation tool for China Scholastic Competency Assessment</p>
-          <p className="mt-1">Not affiliated with CSCA.cn or China Scholarship Council. Verify all requirements on official sources.</p>
-        </div>
-      </footer>
     </div>
   );
 }

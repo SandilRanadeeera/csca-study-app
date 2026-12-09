@@ -5,7 +5,7 @@ interface ProgressBarProps {
   max?: number;
   size?: 'sm' | 'md' | 'lg';
   showLabel?: boolean;
-  color?: 'blue' | 'green' | 'yellow' | 'red' | 'purple';
+  color?: 'accent' | 'blue' | 'green' | 'yellow' | 'red' | 'purple';
   className?: string;
 }
 
@@ -14,12 +14,13 @@ export function ProgressBar({
   max = 100, 
   size = 'md', 
   showLabel = false, 
-  color = 'blue',
+  color = 'accent',
   className = '' 
 }: ProgressBarProps) {
   const percentage = Math.min(100, Math.max(0, (value / max) * 100));
   
   const colors = {
+    accent: 'bg-[var(--accent)]',
     blue: 'bg-blue-500',
     green: 'bg-green-500',
     yellow: 'bg-yellow-500',
@@ -59,7 +60,7 @@ interface CircularProgressProps {
   value: number; // 0-100
   size?: number;
   strokeWidth?: number;
-  color?: 'blue' | 'green' | 'yellow' | 'red' | 'purple';
+  color?: 'accent' | 'blue' | 'green' | 'yellow' | 'red' | 'purple';
   showValue?: boolean;
   className?: string;
 }
@@ -68,7 +69,7 @@ export function CircularProgress({
   value, 
   size = 80, 
   strokeWidth = 8, 
-  color = 'blue',
+  color = 'accent',
   showValue = true,
   className = '' 
 }: CircularProgressProps) {
@@ -78,6 +79,7 @@ export function CircularProgress({
   const offset = circumference - (percentage / 100) * circumference;
   
   const colors = {
+    accent: 'text-[var(--accent)]',
     blue: 'text-blue-500',
     green: 'text-green-500',
     yellow: 'text-yellow-500',

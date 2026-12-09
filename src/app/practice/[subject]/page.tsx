@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar, CircularProgress } from '@/components/ui/ProgressBar';
 import { Tabs } from '@/components/ui/Tabs';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getSyllabus } from '@/lib/syllabus';
 import { getQuestionsBySubject, getQuestionsByModule, getRandomQuestions } from '@/lib/questions';
 import { updateUserProgress, getUserProgress, getWeakTopics, UserProgress } from '@/lib/store';
@@ -193,8 +194,11 @@ function PracticePageContent() {
               </div>
             </div>
             
-            {/* Overall Accuracy */}
-            <CircularProgress value={accuracy} size={50} strokeWidth={5} color={subjectColors[subject as keyof typeof subjectColors]} showValue className="ml-auto" />
+            <div className="flex items-center gap-4">
+              {/* Overall Accuracy */}
+              <CircularProgress value={accuracy} size={50} strokeWidth={5} color={subjectColors[subject as keyof typeof subjectColors]} showValue />
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </header>

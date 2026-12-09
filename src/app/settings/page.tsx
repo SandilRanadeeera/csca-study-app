@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getSettings, updateSettings, getStudyGoal, setStudyGoal, Settings, StudyGoal, clearAllData } from '@/lib/store';
 
 export default function SettingsPage() {
@@ -107,6 +108,7 @@ export default function SettingsPage() {
               </Button>
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">Settings</h1>
             </div>
+            <ThemeToggle />
           </div>
         </div>
       </header>

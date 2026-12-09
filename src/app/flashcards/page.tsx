@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar, CircularProgress } from '@/components/ui/ProgressBar';
 import { Tabs } from '@/components/ui/Tabs';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getSyllabus } from '@/lib/syllabus';
 import { getQuestionsBySubject, getQuestionsByTopic, allQuestions } from '@/lib/questions';
 import { getFlashcardProgress, updateFlashcardProgress, getDueFlashcards, FlashcardProgress } from '@/lib/store';
@@ -324,6 +325,7 @@ export default function FlashcardsPage() {
                   </span>
                 )}
               </div>
+              <ThemeToggle />
             </div>
           </div>
         </div>

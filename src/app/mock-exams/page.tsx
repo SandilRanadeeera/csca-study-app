@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar, CircularProgress } from '@/components/ui/ProgressBar';
 import { Tabs } from '@/components/ui/Tabs';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getSyllabus } from '@/lib/syllabus';
 import { getRandomQuestions } from '@/lib/questions';
 import { saveMockExamResult, getMockExamResults, getMockExamResultsBySubject } from '@/lib/store';
@@ -248,13 +249,14 @@ export default function MockExamsPage() {
                 <p className="text-sm text-gray-500 dark:text-gray-400">Full-length timed practice exams</p>
               </div>
             </div>
-            {examState.phase === 'active' && (
-              <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4">
+              {examState.phase === 'active' && (
                 <Button variant="outline" size="sm" onClick={handlePause}>
                   {examState.paused ? 'Resume' : 'Pause'}
                 </Button>
-              </div>
-            )}
+              )}
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </header>
